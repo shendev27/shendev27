@@ -13,8 +13,9 @@ Usage:
 import json
 from datetime import datetime, timedelta
 
-PALETTE = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353", "#69f0a0"]
-#          none ->                                          brightest (neon top end)
+# GitHub "Dark Dimmed" ramp, matching the theme the profile graph is shown in.
+PALETTE = ["#29303a", "#1b4721", "#2b6a30", "#46954a", "#6bc46d"]
+#          none ->                                     brightest
 
 DATA_PATH = "data/contributions.json"
 OUT_PATH = "contrib-heatmap.svg"
@@ -35,6 +36,17 @@ MONTH_ABBR = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov",
 def level_to_color(level: int) -> str:
     level = max(0, min(level, len(PALETTE) - 1))
     return PALETTE[level]
+
+
+def format_timestamp(value):
+    """ISO-8601 -> 'YYYY-MM-DD HH:MM UTC' (empty string if unusable)."""
+    if not value:
+        return ""
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    return dt.strftime("%Y-%m-%d %H:%M UTC")
 
 
 def build_weeks(days):
@@ -70,6 +82,7 @@ def build_svg(data, out_path=OUT_PATH):
 
     weeks = build_weeks(days)
     n_weeks = len(weeks)
+    last_date = max(d["date"] for d in days) if days else None
 
     grid_w = n_weeks * (BOX + GAP)
     grid_h = 7 * (BOX + GAP)
@@ -104,6 +117,10 @@ def build_svg(data, out_path=OUT_PATH):
     # grid of boxes, diagonal reveal (stagger by col+row)
     for wi, week in enumerate(weeks):
         for di, day in enumerate(week):
+            # build_weeks pads the final week out to Saturday; GitHub's
+            # graph stops at the last real day, so skip the padded cells.
+            if last_date and day["date"] > last_date:
+                continue
             x = LEFT_PAD + wi * (BOX + GAP)
             y = TOP_PAD + di * (BOX + GAP)
             color = level_to_color(day["level"])
@@ -143,6 +160,9 @@ def build_svg(data, out_path=OUT_PATH):
     footer = f'{stats["total"]:,} contributions in the last year'
     if stats.get("longest_streak"):
         footer += f"  \u00b7  longest streak {stats['longest_streak']}d"
+    updated = format_timestamp(stats.get("generated_at"))
+    if updated:
+        footer += f"  \u00b7  updated {updated}"
     parts.append(f'<text x="{LEFT_PAD}" y="{footer_y}" font-size="11">{footer}</text>')
 
     parts.append('</svg>')
