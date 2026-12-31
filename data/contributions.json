@@ -1838,14 +1838,19 @@
     },
     {
       "date": "2026-12-30",
-      "level": 1,
-      "count": 2
+      "level": 2,
+      "count": 3
+    },
+    {
+      "date": "2026-12-31",
+      "level": 0,
+      "count": 0
     }
   ],
   "stats": {
-    "total": 326,
+    "total": 327,
     "restricted": 0,
-    "current_streak": 138,
+    "current_streak": 0,
     "longest_streak": 138,
     "best_day": {
       "date": "2026-12-03",
@@ -1864,8 +1869,8 @@
       "2026-09": 47,
       "2026-10": 33,
       "2026-11": 30,
-      "2026-12": 131
+      "2026-12": 132
     },
-    "generated_at": "2026-12-30T22:09:08.091471Z"
+    "generated_at": "2026-12-31T06:29:37.258585Z"
   }
 }
